@@ -39,6 +39,18 @@ button:disabled{background:#d1d6db;transform:none}
 .d.x{background:var(--no);color:#fff;font-weight:700}
 .d.e{visibility:hidden}
 .d.o{background:var(--pri);color:#fff;font-weight:700}
+.d.f{background:var(--pri);color:#fff;font-weight:700}
+.d.a{background:#f08c00;color:#fff;font-weight:700}
+.d.p{background:#7c4dff;color:#fff;font-weight:700}
+.seg{display:flex;gap:4px;background:var(--fill);padding:4px;border-radius:14px;margin-top:16px}
+.seg button{margin:0;padding:10px 0;font-size:15px;border-radius:10px;background:transparent;color:var(--sub);box-shadow:none}
+.seg button.on[data-b=f]{background:var(--pri);color:#fff}
+.seg button.on[data-b=a]{background:#f08c00;color:#fff}
+.seg button.on[data-b=p]{background:#7c4dff;color:#fff}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-top:10px}
+.lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--pri)}
+.lg .a::before{background:#f08c00}.lg .p::before{background:#7c4dff}
+.chips span.a{background:#fff3e0;color:#c26a00}.chips span.p{background:#f1ebff;color:#5b34d6}
 .d.n{color:#c9ced4;cursor:default}
 .d.n:active{transform:none}
 .row{display:flex;justify-content:space-between;gap:8px;padding:14px 0;font-size:16px}
@@ -105,7 +117,7 @@ const db = {
     return mock().res.filter(r => r.group_id === id);
   },
   async saveResponse(r) {
-    if (fb) { const { f, d } = fb; await f.setDoc(f.doc(d, 'groups', r.group_id, 'responses', encodeURIComponent(r.name)), { name: r.name, unavailable: r.unavailable, at: f.serverTimestamp() }); return }
+    if (fb) { const { f, d } = fb; await f.setDoc(f.doc(d, 'groups', r.group_id, 'responses', encodeURIComponent(r.name)), { name: r.name, available: r.available, at: f.serverTimestamp() }); return }
     const m = mock(); m.res = m.res.filter(x => !(x.group_id === r.group_id && x.name === r.name)); m.res.push(r); ls.set('mock', m);
   },
   async confirm(id, key, d, note) {
@@ -132,7 +144,7 @@ const head = g => `${demo()}<h1>${esc(g.name)}</h1><p class="mut">${+g.month.sli
 // ── 화면 1: 모임 만들기 ──
 function home() {
   const t = new Date(), nm = new Date(t.getFullYear(), t.getMonth() + 1, 1), dl = new Date(t.getTime() + 7 * 864e5);
-  app.innerHTML = `${demo()}<h1>약속 잡기</h1><p class="mut">안 되는 날만 체크하면, 다 되는 날을 찾아드려요.</p>
+  app.innerHTML = `${demo()}<h1>약속 잡기</h1><p class="mut">되는 날만 체크하면, 모두 되는 날을 찾아드려요.</p>
   <div class="card">
     <label>모임 이름</label><input id="n" maxlength="50" placeholder="예: 고등학교 친구들">
     <label>약속 잡을 달</label><input id="m" type="month" value="${nm.getFullYear()}-${pad(nm.getMonth() + 1)}">
@@ -150,45 +162,56 @@ function home() {
 }
 
 // ── 화면 2: 불가 날짜 체크 ──
+// 시간대: f=종일, a=오전, p=오후. 저장 형식: 'YYYY-MM-DD'(종일), 'YYYY-MM-DD:am', 'YYYY-MM-DD:pm'
+const SL = { f: '종일', a: '오전', p: '오후' };
+const toMap = arr => { const m = {}; (arr || []).forEach(s => { const [d, t] = s.split(':'); m[d] = t === 'am' ? 'a' : t === 'pm' ? 'p' : 'f' }); return m };
+const fromMap = m => Object.keys(m).sort().map(d => m[d] === 'f' ? d : d + (m[d] === 'a' ? ':am' : ':pm'));
+const legend = '<div class="lg"><span class="f">종일</span><span class="a">오전</span><span class="p">오후</span></div>';
+
 async function check(g) {
   const closed = today() > g.deadline, rs = await db.responses(gid);
-  let me = ls.get('me', ''), sel = new Set();
-  const load = () => { sel = new Set(rs.find(x => x.name === me)?.unavailable || []) };
+  let me = ls.get('me', ''), sel = {}, brush = 'f';
+  const load = () => { sel = toMap(rs.find(x => x.name === me)?.available) };
   load();
   const host = !!ls.get('host', {})[gid];
   app.innerHTML = `${head(g)}${host ? '<button class="k" id="sh">친구들에게 카톡으로 링크 보내기</button><button class="g" id="cp">링크 복사</button>' : ''}<div class="card">
     <label>내 이름</label><input id="nm" maxlength="20" value="${esc(me)}" placeholder="단톡방에서 쓰는 이름">
-    <p class="mut">안 되는 날을 눌러주세요 (빨간색 = 안 됨)</p><div class="cal" id="cal"></div>
+    <div class="seg" id="seg"><button data-b="f" class="on">종일</button><button data-b="a">오전만</button><button data-b="p">오후만</button></div>
+    <p class="mut">시간대를 고른 뒤 되는 날을 눌러주세요. 다시 누르면 취소돼요.</p>
+    <div class="cal" id="cal"></div>${legend}
     <button id="sv" ${closed ? 'disabled' : ''}>${closed ? '마감됐어요' : '제출하기'}</button></div>
     <button class="g" id="rv">결과 보기 (${rs.length}명 응답)</button>`;
-  const draw = () => { $('#cal').innerHTML = calHtml(g.month, d => sel.has(d) ? 'x' : '') };
+  const draw = () => { $('#cal').innerHTML = calHtml(g.month, d => sel[d] || '') };
   draw();
-  $('#cal').onclick = e => { const d = e.target.dataset.d; if (!d || closed) return; sel.has(d) ? sel.delete(d) : sel.add(d); draw() };
+  $('#seg').onclick = e => { const b = e.target.dataset.b; if (!b) return; brush = b; $('#seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.b === b)) };
+  $('#cal').onclick = e => { const d = e.target.dataset.d; if (!d || closed) return; sel[d] === brush ? delete sel[d] : sel[d] = brush; draw() };
   $('#nm').onchange = e => { me = e.target.value.trim(); load(); draw() };
   $('#rv').onclick = () => go('r');
   if (host) $('#cp').onclick = () => copy(link());
-  if (host) $('#sh').onclick = () => share(`[${g.name}] ${+g.month.slice(5)}월에 안 되는 날 체크해줘! (마감 ${fmt(g.deadline)})`, link());
+  if (host) $('#sh').onclick = () => share(`[${g.name}] ${+g.month.slice(5)}월에 되는 날 체크해줘! (마감 ${fmt(g.deadline)})`, link());
   $('#sv').onclick = () => run(async () => {
     me = $('#nm').value.trim(); if (!me) return alert('이름을 입력하세요');
     ls.set('me', me);
-    await db.saveResponse({ group_id: gid, name: me, unavailable: [...sel].sort() });
+    await db.saveResponse({ group_id: gid, name: me, available: fromMap(sel) });
     go('r');
   });
 }
 
 // ── 화면 3: 결과 + 방장 확정 ──
 async function result(g) {
-  const rs = await db.responses(gid), n = rs.length, key = ls.get('host', {})[gid];
-  const rank = days(g.month).map(d => ({ d, no: rs.filter(r => r.unavailable.includes(d)).map(r => r.name) }))
-    .sort((a, b) => a.no.length - b.no.length || a.d.localeCompare(b.d));
-  const all = rank.filter(x => !x.no.length), ok = new Set(all.map(x => x.d));
+  const rs = await db.responses(gid), n = rs.length, key = ls.get('host', {})[gid], ms = rs.map(r => toMap(r.available));
+  const slot = d => { if (!n) return ''; const am = ms.every(m => m[d] === 'f' || m[d] === 'a'), pm = ms.every(m => m[d] === 'f' || m[d] === 'p'); return am && pm ? 'f' : am ? 'a' : pm ? 'p' : '' };
+  const good = days(g.month).map(d => ({ d, s: slot(d) })).filter(x => x.s), S = Object.fromEntries(good.map(x => [x.d, x.s]));
+  const opts = good.length
+    ? [...good].sort((a, b) => (a.s !== 'f') - (b.s !== 'f') || a.d.localeCompare(b.d)).map(x => [x.d, `${fmt(x.d)} · ${SL[x.s]} 모두 가능`])
+    : days(g.month).map(d => [d, ms.filter(m => m[d]).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([d, c]) => [d, `${fmt(d)} · ${c}/${n}명 가능`]);
   app.innerHTML = `${head(g)}
   <div class="card"><h2>응답 ${n}명</h2>${n ? rs.map(r => `<span class="pill">${esc(r.name)}</span>`).join('') : '<p class="mut">아직 응답이 없어요</p>'}</div>
-  ${n ? `<div class="card"><h2>가능한 날 ${all.length}일</h2><p class="mut">파란 날 = 응답한 ${n}명 모두 가능</p>
-    <div class="cal" id="rc">${calHtml(g.month, d => ok.has(d) ? 'o' : 'n')}</div>
-    ${all.length ? `<div class="chips">${all.map(x => `<span>${fmt(x.d)}</span>`).join('')}</div>` : '<p class="mut">모두 가능한 날이 없어요</p>'}</div>` : ''}
+  ${n ? `<div class="card"><h2>모두 되는 날 ${good.length}일</h2><p class="mut">응답한 ${n}명 모두 가능한 날과 시간대</p>
+    <div class="cal" id="rc">${calHtml(g.month, d => S[d] || 'n')}</div>${legend}
+    ${good.length ? `<div class="chips">${good.map(x => `<span class="${x.s}">${fmt(x.d)} ${SL[x.s]}</span>`).join('')}</div>` : '<p class="mut">모두 되는 날이 없어요</p>'}</div>` : ''}
   ${key && n ? `<div class="card"><h2>방장: 날짜 확정</h2>
-    <label>날짜</label><select id="cd">${(all.length ? all : rank.slice(0, 10)).map(x => `<option value="${x.d}" ${x.d === g.confirmed_date ? 'selected' : ''}>${fmt(x.d)} · ${n - x.no.length}/${n}명 가능</option>`).join('')}</select>
+    <label>날짜</label><select id="cd">${opts.map(([d, t]) => `<option value="${d}" ${d === g.confirmed_date ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <label>시간·장소 (선택)</label><input id="cn" maxlength="200" value="${esc(g.confirmed_note)}" placeholder="예: 저녁 7시, 강남역">
     <button id="cf">${g.confirmed_date ? '확정 변경' : '이 날로 확정'}</button></div>` : ''}
   <button class="k" id="sh">${g.confirmed_date ? '확정 소식 카톡 공유' : '결과 카톡 공유'}</button>
@@ -198,8 +221,8 @@ async function result(g) {
   $('#cp').onclick = () => copy(link());
   $('#sh').onclick = () => g.confirmed_date
     ? share(`[${g.name}] 약속 확정! ${fmt(g.confirmed_date)}${g.confirmed_note ? ' · ' + g.confirmed_note : ''}`, link('r'))
-    : share(`[${g.name}] 지금까지 ${n}명 응답, 전원 가능한 날 ${all.length}일`, link('r'));
-  if ($('#rc') && $('#cd')) $('#rc').onclick = e => { const d = e.target.dataset.d; if (ok.has(d)) $('#cd').value = d };
+    : share(`[${g.name}] 지금까지 ${n}명 응답, 모두 되는 날 ${good.length}일`, link('r'));
+  if ($('#rc') && $('#cd')) $('#rc').onclick = e => { const d = e.target.dataset.d; if (S[d]) $('#cd').value = d };
   if ($('#cf')) $('#cf').onclick = () => run(async () => { await db.confirm(gid, key, $('#cd').value, $('#cn').value.trim()); go('r') });
 }
 
