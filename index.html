@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>약속 잡기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#fff;--fg:#191f28;--sub:#4e5968;--mut:#8b95a1;--fill:#f2f4f6;--line:#e5e8eb;--pri:#2f74f5;--pri-soft:#e8f0fe;--no:#f04452;--no-soft:#fdeaec;--ok:#2f74f5;--kakao:#fee500}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em}
+main{max-width:480px;margin:0 auto;padding:28px 20px 120px}
+h1{font-size:26px;font-weight:700;line-height:1.35;margin:12px 0 6px;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:700;margin:0 0 4px}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:15px;margin:4px 0}
+.card{background:var(--bg);padding:20px 0;margin:0;border-bottom:8px solid var(--fill)}
+.card:last-of-type{border-bottom:0}
+main>.card{margin:0 -20px;padding:24px 20px}
+.ban{background:var(--pri-soft);border-radius:16px;border:0!important;margin:16px 0!important;padding:18px 20px!important}
+.ban h2{color:var(--pri)}
+.demo{font-size:13px;color:var(--sub);background:var(--fill);border-radius:12px;padding:10px 14px}
+label{display:block;font-size:14px;font-weight:600;color:var(--sub);margin:18px 0 8px}
+input,select{width:100%;padding:16px;border:0;border-radius:14px;font:inherit;font-size:17px;background:var(--fill);color:var(--fg);outline:none;appearance:none}
+input:focus,select:focus{box-shadow:0 0 0 2px var(--pri) inset;background:#fff}
+input::placeholder{color:#b0b8c1}
+button{width:100%;padding:17px;border:0;border-radius:16px;background:var(--pri);color:#fff;font:inherit;font-size:17px;font-weight:700;margin-top:12px;cursor:pointer;transition:transform .1s,filter .1s}
+button:active{transform:scale(.97);filter:brightness(.95)}
+button.k{background:var(--kakao);color:#191919}
+button.g{background:var(--fill);color:var(--sub)}
+button:disabled{background:#d1d6db;transform:none}
+#go,#sv{position:sticky;bottom:16px;box-shadow:0 8px 20px rgba(47,116,245,.25)}
+#sv:disabled{box-shadow:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;margin-top:16px}
+.cal b{text-align:center;font-size:13px;color:var(--mut);font-weight:500;padding-bottom:6px}
+.cal b:first-child{color:var(--no)}
+.d{aspect-ratio:1;max-width:46px;width:100%;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;cursor:pointer;user-select:none;transition:background .15s,transform .1s}
+.d:active{transform:scale(.9)}
+.d.x{background:var(--no);color:#fff;font-weight:700}
+.d.e{visibility:hidden}
+.d.o{background:var(--pri);color:#fff;font-weight:700}
+.d.n{color:#c9ced4;cursor:default}
+.d.n:active{transform:none}
+.row{display:flex;justify-content:space-between;gap:8px;padding:14px 0;font-size:16px}
+.ok{color:var(--pri);font-weight:700}
+.pill{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--fill);color:var(--sub);font-size:14px;font-weight:600;margin:6px 4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px}
+</style>
+</head>
+<body>
+<main id="app"><p class="mut">불러오는 중…</p></main>
+<script>
+// ── 설정: 비워두면 '체험 모드'(이 기기 브라우저에만 저장) ──
+// FIREBASE 예: { apiKey: '...', authDomain: '...', projectId: '...', appId: '...' }
+const CFG = {
+  FIREBASE: {
+    apiKey: 'AIzaSyCo63KR1AxhqoQqBZYJIyv7vD1FSy1_yGw',
+    authDomain: 'yaksok-21754.firebaseapp.com',
+    projectId: 'yaksok-21754',
+    appId: '1:563963566870:web:38a9e1facbbfffec9c8e37'
+  },
+  KAKAO_JS_KEY: ''
+};
+
+const $ = s => document.querySelector(s), app = $('#app');
+const q = new URLSearchParams(location.search), gid = q.get('g'), view = q.get('v');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const ls = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+const uid = () => crypto.randomUUID();
+const pad = n => String(n).padStart(2, '0');
+const W = '일월화수목금토';
+const ymd = t => `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+const today = () => ymd(new Date());
+const days = m => { const [y, mo] = m.split('-').map(Number); return Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => `${m}-${pad(i + 1)}`) };
+const fmt = d => { const t = new Date(d + 'T00:00'); return `${t.getMonth() + 1}/${t.getDate()}(${W[t.getDay()]})` };
+const calHtml = (m, cls) => { const ds = days(m), off = new Date(ds[0] + 'T00:00').getDay();
+  return [...W].map(w => `<b>${w}</b>`).join('') + '<div class="d e"></div>'.repeat(off) + ds.map(d => `<div class="d ${cls(d)}" data-d="${d}">${+d.slice(8)}</div>`).join('') };
+const link = v => location.origin + location.pathname + '?g=' + gid + (v ? '&v=' + v : '');
+const go = v => location.search = '?g=' + gid + (v ? '&v=' + v : '');
+const run = async f => { try { await f() } catch (e) { alert('오류: ' + (e.message || e)) } };
+const loadJs = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) });
+
+// ── 저장소: Firebase(무료 Spark) 또는 체험 모드(localStorage) ──
+let fb = null; // { f: firestore 함수들, d: db, uid }
+const mock = () => ls.get('mock', { groups: {}, res: [] });
+const db = {
+  async createGroup(g) {
+    if (fb) {
+      const { f, d, uid } = fb;
+      await f.setDoc(f.doc(d, 'groups', g.id), { name: g.name, month: g.month, deadline: g.deadline, deadlineAt: f.Timestamp.fromDate(new Date(g.deadline + 'T23:59:59+09:00')), owner: uid });
+      return;
+    }
+    const m = mock(); m.groups[g.id] = g; ls.set('mock', m);
+  },
+  async getGroup(id) {
+    if (fb) { const s = await fb.f.getDoc(fb.f.doc(fb.d, 'groups', id)); return s.exists() ? { id, ...s.data() } : null }
+    const g = mock().groups[id]; if (!g) return null; const { host_key, ...r } = g; return r;
+  },
+  async responses(id) {
+    if (fb) { const s = await fb.f.getDocs(fb.f.collection(fb.d, 'groups', id, 'responses')); return s.docs.map(x => x.data()) }
+    return mock().res.filter(r => r.group_id === id);
+  },
+  async saveResponse(r) {
+    if (fb) { const { f, d } = fb; await f.setDoc(f.doc(d, 'groups', r.group_id, 'responses', encodeURIComponent(r.name)), { name: r.name, unavailable: r.unavailable, at: f.serverTimestamp() }); return }
+    const m = mock(); m.res = m.res.filter(x => !(x.group_id === r.group_id && x.name === r.name)); m.res.push(r); ls.set('mock', m);
+  },
+  async confirm(id, key, d, note) {
+    if (fb) { await fb.f.updateDoc(fb.f.doc(fb.d, 'groups', id), { confirmed_date: d, confirmed_note: note }); return }
+    const m = mock(), g = m.groups[id]; if (!g || g.host_key !== key) throw Error('방장만 확정할 수 있어요');
+    g.confirmed_date = d; g.confirmed_note = note; ls.set('mock', m);
+  }
+};
+
+// ── 공유: 카카오톡 → 기기 공유 → 링크 복사 순서로 시도 ──
+async function share(text, url) {
+  if (window.Kakao?.isInitialized()) { Kakao.Share.sendDefault({ objectType: 'text', text, link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '열기' }); return }
+  if (navigator.share) { try { await navigator.share({ text, url }); return } catch (e) { if (e.name === 'AbortError') return } }
+  try { await navigator.clipboard.writeText(text + '\n' + url); alert('링크를 복사했어요. 단톡방에 붙여넣으세요.') } catch { prompt('이 링크를 복사하세요', url) }
+}
+
+const demo = () => fb ? '' : '<p class="demo">체험 모드: 이 기기 브라우저에만 저장돼요. 친구와 쓰려면 설정이 필요해요.</p>';
+const head = g => `${demo()}<h1>${esc(g.name)}</h1><p class="mut">${+g.month.slice(5)}월 모임 · 응답 마감 ${fmt(g.deadline)}</p>` +
+  (g.confirmed_date ? `<div class="card ban"><h2>약속 확정: ${fmt(g.confirmed_date)}</h2>${g.confirmed_note ? `<p class="mut">${esc(g.confirmed_note)}</p>` : ''}</div>` : '');
+
+// ── 화면 1: 모임 만들기 ──
+function home() {
+  const t = new Date(), nm = new Date(t.getFullYear(), t.getMonth() + 1, 1), dl = new Date(t.getTime() + 7 * 864e5);
+  app.innerHTML = `${demo()}<h1>약속 잡기</h1><p class="mut">안 되는 날만 체크하면, 다 되는 날을 찾아드려요.</p>
+  <div class="card">
+    <label>모임 이름</label><input id="n" maxlength="50" placeholder="예: 고등학교 친구들">
+    <label>약속 잡을 달</label><input id="m" type="month" value="${nm.getFullYear()}-${pad(nm.getMonth() + 1)}">
+    <label>응답 마감일</label><input id="dl" type="date" value="${ymd(dl)}">
+    <button id="go">모임 만들기</button>
+  </div>`;
+  $('#go').onclick = () => run(async () => {
+    const name = $('#n').value.trim(), month = $('#m').value, deadline = $('#dl').value;
+    if (!name || !month || !deadline) return alert('모든 항목을 입력하세요');
+    const g = { id: uid(), name, month, deadline, host_key: uid() };
+    await db.createGroup(g);
+    const hk = ls.get('host', {}); hk[g.id] = g.host_key; ls.set('host', hk);
+    location.search = '?g=' + g.id; // 만든 사람도 바로 날짜 선택
+  });
+}
+
+// ── 화면 2: 불가 날짜 체크 ──
+async function check(g) {
+  const closed = today() > g.deadline, rs = await db.responses(gid);
+  let me = ls.get('me', ''), sel = new Set();
+  const load = () => { sel = new Set(rs.find(x => x.name === me)?.unavailable || []) };
+  load();
+  const host = !!ls.get('host', {})[gid];
+  app.innerHTML = `${head(g)}${host ? '<button class="k" id="sh">친구들에게 카톡으로 링크 보내기</button>' : ''}<div class="card">
+    <label>내 이름</label><input id="nm" maxlength="20" value="${esc(me)}" placeholder="단톡방에서 쓰는 이름">
+    <p class="mut">안 되는 날을 눌러주세요 (빨간색 = 안 됨)</p><div class="cal" id="cal"></div>
+    <button id="sv" ${closed ? 'disabled' : ''}>${closed ? '마감됐어요' : '제출하기'}</button></div>
+    <button class="g" id="rv">결과 보기 (${rs.length}명 응답)</button>`;
+  const draw = () => { $('#cal').innerHTML = calHtml(g.month, d => sel.has(d) ? 'x' : '') };
+  draw();
+  $('#cal').onclick = e => { const d = e.target.dataset.d; if (!d || closed) return; sel.has(d) ? sel.delete(d) : sel.add(d); draw() };
+  $('#nm').onchange = e => { me = e.target.value.trim(); load(); draw() };
+  $('#rv').onclick = () => go('r');
+  if (host) $('#sh').onclick = () => share(`[${g.name}] ${+g.month.slice(5)}월에 안 되는 날 체크해줘! (마감 ${fmt(g.deadline)})`, link());
+  $('#sv').onclick = () => run(async () => {
+    me = $('#nm').value.trim(); if (!me) return alert('이름을 입력하세요');
+    ls.set('me', me);
+    await db.saveResponse({ group_id: gid, name: me, unavailable: [...sel].sort() });
+    go('r');
+  });
+}
+
+// ── 화면 3: 결과 + 방장 확정 ──
+async function result(g) {
+  const rs = await db.responses(gid), n = rs.length, key = ls.get('host', {})[gid];
+  const rank = days(g.month).map(d => ({ d, no: rs.filter(r => r.unavailable.includes(d)).map(r => r.name) }))
+    .sort((a, b) => a.no.length - b.no.length || a.d.localeCompare(b.d));
+  const all = rank.filter(x => !x.no.length), ok = new Set(all.map(x => x.d));
+  app.innerHTML = `${head(g)}
+  <div class="card"><h2>응답 ${n}명</h2>${n ? rs.map(r => `<span class="pill">${esc(r.name)}</span>`).join('') : '<p class="mut">아직 응답이 없어요</p>'}</div>
+  ${n ? `<div class="card"><h2>가능한 날 ${all.length}일</h2><p class="mut">파란 날 = 응답한 ${n}명 모두 가능</p>
+    <div class="cal" id="rc">${calHtml(g.month, d => ok.has(d) ? 'o' : 'n')}</div>
+    ${all.length ? `<div class="chips">${all.map(x => `<span>${fmt(x.d)}</span>`).join('')}</div>` : '<p class="mut">모두 가능한 날이 없어요</p>'}</div>` : ''}
+  ${key && n ? `<div class="card"><h2>방장: 날짜 확정</h2>
+    <label>날짜</label><select id="cd">${(all.length ? all : rank.slice(0, 10)).map(x => `<option value="${x.d}" ${x.d === g.confirmed_date ? 'selected' : ''}>${fmt(x.d)} · ${n - x.no.length}/${n}명 가능</option>`).join('')}</select>
+    <label>시간·장소 (선택)</label><input id="cn" maxlength="200" value="${esc(g.confirmed_note)}" placeholder="예: 저녁 7시, 강남역">
+    <button id="cf">${g.confirmed_date ? '확정 변경' : '이 날로 확정'}</button></div>` : ''}
+  <button class="k" id="sh">${g.confirmed_date ? '확정 소식 카톡 공유' : '결과 카톡 공유'}</button>
+  <button class="g" id="bk">내 날짜 수정하기</button>`;
+  $('#bk').onclick = () => go();
+  $('#sh').onclick = () => g.confirmed_date
+    ? share(`[${g.name}] 약속 확정! ${fmt(g.confirmed_date)}${g.confirmed_note ? ' · ' + g.confirmed_note : ''}`, link('r'))
+    : share(`[${g.name}] 지금까지 ${n}명 응답, 전원 가능한 날 ${all.length}일`, link('r'));
+  if ($('#rc') && $('#cd')) $('#rc').onclick = e => { const d = e.target.dataset.d; if (ok.has(d)) $('#cd').value = d };
+  if ($('#cf')) $('#cf').onclick = () => run(async () => { await db.confirm(gid, key, $('#cd').value, $('#cn').value.trim()); go('r') });
+}
+
+async function init() {
+  if (CFG.FIREBASE) {
+    const V = 'https://www.gstatic.com/firebasejs/11.0.2/';
+    const [app_, au, f] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(x => import(V + x)));
+    const fa = app_.initializeApp(CFG.FIREBASE), auth = au.getAuth(fa);
+    // 로그인 없이 기기별 익명 ID 발급 → 방장 확인용
+    const user = await new Promise((ok, no) => { const off = au.onAuthStateChanged(auth, u => { if (u) { off(); ok(u) } else au.signInAnonymously(auth).catch(no) }) });
+    fb = { f, d: f.getFirestore(fa), uid: user.uid };
+  }
+  if (CFG.KAKAO_JS_KEY) await loadJs('https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js').then(() => Kakao.init(CFG.KAKAO_JS_KEY)).catch(() => {});
+  if (!gid) return home();
+  const g = await db.getGroup(gid);
+  if (!g) { app.innerHTML = '<h1>모임을 찾을 수 없어요</h1><p class="mut">링크를 다시 확인해주세요.</p>'; return }
+  document.title = g.name + ' · 약속 잡기';
+  view === 'r' ? await result(g) : await check(g);
+}
+init().catch(e => { app.innerHTML = '<h1>불러오기 실패</h1><p class="mut">' + esc(e.message) + '</p>' });
+</script>
+</body>
+</html>
