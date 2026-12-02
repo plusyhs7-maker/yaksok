@@ -5,35 +5,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>약속 잡기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=DM+Serif+Display&display=swap">
 <style>
-:root{--bg:#fff;--fg:#191f28;--sub:#4e5968;--mut:#8b95a1;--fill:#f2f4f6;--line:#e5e8eb;--pri:#2f74f5;--pri-soft:#e8f0fe;--no:#f04452;--no-soft:#fdeaec;--ok:#2f74f5;--kakao:#fee500}
+:root{--bg:#fff;--fg:#191f28;--sub:#4e5968;--mut:#8b95a1;--fill:#f2f4f6;--line:#e5e8eb;--pri:#3b63dd;--pri-soft:#eaf0ff;--cream:#fdf1d4;--red:#e0302a;--no:#f04452;--no-soft:#fdeaec;--ok:#2f74f5;--kakao:#fee500}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em}
-main{max-width:480px;margin:0 auto;padding:28px 20px 120px}
-h1{font-size:26px;font-weight:700;line-height:1.35;margin:12px 0 6px;letter-spacing:-.02em}
+body{margin:0;background:#f7f8fa;color:var(--fg);font:16px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em}
+.top{background:var(--pri);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.top a{font-family:'Rammetto One',serif;color:#fff;font-size:20px;text-decoration:none;letter-spacing:0}
+.top span{color:#fff;opacity:.85;font-size:13px}
+main{max-width:520px;margin:0 auto;padding:28px 20px 120px;background:#fff;min-height:calc(100vh - 52px)}
+.tag{font-family:'DM Serif Display',serif;color:var(--pri);font-size:15px;margin:0}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--fg);margin-top:18px}
+.step span{background:var(--pri);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.02em}
+.bar{height:3px;background:var(--line);margin:10px 0 4px;border-radius:2px}.bar i{display:block;height:100%;background:var(--pri);border-radius:2px}
+.hero{position:relative;height:170px;background:var(--cream);border-radius:14px;margin-top:18px;overflow:hidden}
+.hero i{position:absolute;font-style:normal;line-height:1}
+.hero .h1{font-size:96px;left:18%;top:34px;transform:rotate(-8deg);filter:drop-shadow(0 8px 10px rgba(160,40,20,.25))}
+.hero .h2{font-size:54px;right:16%;top:22px;transform:rotate(12deg)}
+.hero .h3{font-size:30px;right:30%;bottom:18px;transform:rotate(-14deg)}
+.hero .s{color:var(--pri);font-size:16px}
+h1{font-size:26px;font-weight:800;line-height:1.35;margin:6px 0 6px;letter-spacing:-.02em}
 h2{font-size:18px;font-weight:700;margin:0 0 4px}
 p{margin:8px 0}
 .mut{color:var(--mut);font-size:15px;margin:4px 0}
-.card{background:var(--bg);padding:20px 0;margin:0;border-bottom:8px solid var(--fill)}
-.card:last-of-type{border-bottom:0}
-main>.card{margin:0 -20px;padding:24px 20px}
-.ban{background:var(--pri-soft);border-radius:16px;border:0!important;margin:16px 0!important;padding:18px 20px!important}
-.ban h2{color:var(--pri)}
-.demo{font-size:13px;color:var(--sub);background:var(--fill);border-radius:12px;padding:10px 14px}
+.card{background:var(--bg);padding:20px;margin:16px 0 0;border:1px solid var(--line);border-radius:14px}
+.ban{background:var(--cream);border-radius:14px;border:0!important;margin:16px 0!important;padding:18px 20px!important}
+.ban h2{color:var(--red)}
+.demo{font-size:13px;color:var(--sub);background:var(--fill);border-radius:10px;margin:0 0 16px;padding:10px 14px}
 label{display:block;font-size:14px;font-weight:600;color:var(--sub);margin:18px 0 8px}
-input,select{width:100%;padding:16px;border:0;border-radius:14px;font:inherit;font-size:17px;background:var(--fill);color:var(--fg);outline:none;appearance:none}
-input:focus,select:focus{box-shadow:0 0 0 2px var(--pri) inset;background:#fff}
+input,select{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:17px;background:#fff;color:var(--fg);outline:none;appearance:none}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
 input::placeholder{color:#b0b8c1}
-button{width:100%;padding:17px;border:0;border-radius:16px;background:var(--pri);color:#fff;font:inherit;font-size:17px;font-weight:700;margin-top:12px;cursor:pointer;transition:transform .1s,filter .1s}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-size:17px;font-weight:700;margin-top:12px;cursor:pointer;transition:transform .1s,filter .1s}
 button:active{transform:scale(.97);filter:brightness(.95)}
 button.k{background:var(--kakao);color:#191919}
-button.g{background:var(--fill);color:var(--sub)}
+button.g{background:#fff;color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
 button:disabled{background:#d1d6db;transform:none}
-#go,#sv{position:sticky;bottom:16px;box-shadow:0 8px 20px rgba(47,116,245,.25)}
+#go,#sv{position:sticky;bottom:16px;box-shadow:0 8px 20px rgba(59,99,221,.3)}
 #sv:disabled{box-shadow:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;margin-top:16px}
 .cal b{text-align:center;font-size:13px;color:var(--mut);font-weight:500;padding-bottom:6px}
-.cal b:first-child{color:var(--no)}
+.cal b:first-child{color:var(--red)}
 .d{aspect-ratio:1;max-width:46px;width:100%;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;cursor:pointer;user-select:none;transition:background .15s,transform .1s}
 .d:active{transform:scale(.9)}
 .d.x{background:var(--no);color:#fff;font-weight:700}
@@ -42,15 +54,20 @@ button:disabled{background:#d1d6db;transform:none}
 .d.f{background:var(--pri);color:#fff;font-weight:700}
 .d.a{background:#f08c00;color:#fff;font-weight:700}
 .d.p{background:#7c4dff;color:#fff;font-weight:700}
-.seg{display:flex;gap:4px;background:var(--fill);padding:4px;border-radius:14px;margin-top:16px}
-.seg button{margin:0;padding:10px 0;font-size:15px;border-radius:10px;background:transparent;color:var(--sub);box-shadow:none}
+.seg{display:flex;gap:4px;background:var(--fill);padding:4px;border-radius:10px;margin-top:16px}
+.seg button{margin:0;padding:10px 0;font-size:15px;border-radius:8px;background:transparent;color:var(--sub);box-shadow:none}
 .seg button.on[data-b=f]{background:var(--pri);color:#fff}
 .seg button.on[data-b=a]{background:#f08c00;color:#fff}
 .seg button.on[data-b=p]{background:#7c4dff;color:#fff}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-top:10px}
 .lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--pri)}
 .lg .a::before{background:#f08c00}.lg .p::before{background:#7c4dff}
-.wd{padding:12px 0;border-bottom:1px solid var(--line);scroll-margin-top:16px}.wd:last-child{border:0}.wd.hl{background:var(--pri-soft);margin:0 -20px;padding:12px 20px}
+.wd{margin-top:14px;padding:14px 16px;background:var(--cream);border-radius:12px}.wd .mut{margin:0;font-size:14px}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mg button{margin:0;padding:13px 0;background:#fff;color:var(--sub);box-shadow:0 0 0 1px var(--line) inset;font-size:16px;font-weight:600;border-radius:10px;line-height:1.3}
+.mg button.on{background:var(--pri-soft);color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset;font-weight:700}
+.mg small{display:block;font-size:12px;font-weight:500;opacity:.75}
+.d.h{background:var(--fill);color:var(--sub)}
 .wd .t{display:flex;justify-content:space-between;font-weight:700}.wd .t small{color:var(--mut);font-weight:500;font-size:14px}
 .chips.sm{margin-top:6px}.chips.sm span{font-size:13px;font-weight:600;padding:5px 9px;border-radius:10px}
 .chips span.a{background:#fff3e0;color:#c26a00}.chips span.p{background:#f1ebff;color:#5b34d6}
@@ -64,6 +81,7 @@ button:disabled{background:#d1d6db;transform:none}
 </style>
 </head>
 <body>
+<header class="top"><a href="./">🍒 Yaksok</a></header>
 <main id="app"><p class="mut">불러오는 중…</p></main>
 <script>
 // ── 설정: 비워두면 '체험 모드'(이 기기 브라우저에만 저장) ──
@@ -141,21 +159,30 @@ async function share(text, url) {
 }
 
 const demo = () => fb ? '' : '<p class="demo">체험 모드: 이 기기 브라우저에만 저장돼요. 친구와 쓰려면 설정이 필요해요.</p>';
-const head = g => `${demo()}<h1>${esc(g.name)}</h1><p class="mut">${+g.month.slice(5)}월 모임 · 응답 마감 ${fmt(g.deadline)}</p>` +
+const STEPS = ['모임 만들기', '되는 날 체크', '결과 확인'];
+const intro = (n, title, sub) => `${demo()}<p class="tag">Pick it. Meet it.</p><h1>${title}</h1><p class="mut">${sub}</p>
+  <div class="step"><span>STEP 0${n}</span>${STEPS[n - 1]}</div><div class="bar"><i style="width:${n / 3 * 100}%"></i></div>`;
+const head = (g, n) => intro(n, esc(g.name), `${+g.month.slice(5)}월 모임 · 응답 마감 ${fmt(g.deadline)}`) +
   (g.confirmed_date ? `<div class="card ban"><h2>약속 확정: ${fmt(g.confirmed_date)}</h2>${g.confirmed_note ? `<p class="mut">${esc(g.confirmed_note)}</p>` : ''}</div>` : '');
 
 // ── 화면 1: 모임 만들기 ──
 function home() {
-  const t = new Date(), nm = new Date(t.getFullYear(), t.getMonth() + 1, 1), dl = new Date(t.getTime() + 7 * 864e5);
-  app.innerHTML = `${demo()}<h1>약속 잡기</h1><p class="mut">되는 날만 체크하면, 모두 되는 날을 찾아드려요.</p>
+  const t = new Date();
+  const ms = [0, 1, 2, 3, 4, 5].map(i => { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); return [`${d.getFullYear()}-${pad(d.getMonth() + 1)}`, d.getFullYear(), d.getMonth() + 1] });
+  const dls = [[3, '3일 뒤'], [7, '1주 뒤'], [14, '2주 뒤']].map(([n, k]) => [ymd(new Date(t.getTime() + n * 864e5)), k]);
+  let month = ms[1][0], deadline = dls[1][0];
+  app.innerHTML = `${intro(1, '되는 날만 고르면<br>약속이 잡혀요', '친구들이 되는 날을 체크하면, 모두 되는 날을 찾아드려요.')}
+  <div class="hero"><i class="h1">🍎</i><i class="h2">🍒</i><i class="h3">🍒</i><i class="s" style="left:10%;top:20px">✦</i><i class="s" style="right:8%;bottom:30px">✦</i><i class="s" style="left:46%;bottom:16px">✦</i></div>
   <div class="card">
     <label>모임 이름</label><input id="n" maxlength="50" placeholder="예: 고등학교 친구들">
-    <label>약속 잡을 달</label><input id="m" type="month" value="${nm.getFullYear()}-${pad(nm.getMonth() + 1)}">
-    <label>응답 마감일</label><input id="dl" type="date" value="${ymd(dl)}">
+    <label>약속 잡을 달</label><div class="mg" id="m">${ms.map(([v, y, mo]) => `<button data-v="${v}" class="${v === month ? 'on' : ''}">${mo}월${y !== t.getFullYear() ? `<small>${y}년</small>` : ''}</button>`).join('')}</div>
+    <label>응답 마감</label><div class="mg" id="dl">${dls.map(([v, k]) => `<button data-v="${v}" class="${v === deadline ? 'on' : ''}">${k}<small>${fmt(v)}까지</small></button>`).join('')}</div>
     <button id="go">모임 만들기</button>
   </div>`;
+  const pick = (id, f) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; f(b.dataset.v); $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)) };
+  pick('#m', v => month = v); pick('#dl', v => deadline = v);
   $('#go').onclick = () => run(async () => {
-    const name = $('#n').value.trim(), month = $('#m').value, deadline = $('#dl').value;
+    const name = $('#n').value.trim();
     if (!name || !month || !deadline) return alert('모든 항목을 입력하세요');
     const g = { id: uid(), name, month, deadline, host_key: uid() };
     await db.createGroup(g);
@@ -177,22 +204,23 @@ async function check(g) {
   const load = () => { sel = toMap(rs.find(x => x.name === me)?.available) };
   load();
   const host = !!ls.get('host', {})[gid];
-  app.innerHTML = `${head(g)}${host ? '<button class="k" id="sh">친구들에게 카톡으로 링크 보내기</button><button class="g" id="cp">링크 복사</button>' : ''}<div class="card">
+  app.innerHTML = `${head(g, 2)}${host ? '<button class="k" id="sh">친구들에게 카톡으로 링크 보내기</button><button class="g" id="cp">링크 복사</button>' : ''}<div class="card">
     <label>내 이름</label><input id="nm" maxlength="20" value="${esc(me)}" placeholder="단톡방에서 쓰는 이름">
     <div class="seg" id="seg"><button data-b="f" class="on">종일</button><button data-b="a">오전만</button><button data-b="p">오후만</button></div>
     <p class="mut">시간대를 고른 뒤 되는 날을 눌러주세요. 다시 누르면 취소돼요.</p>
     <div class="cal" id="cal"></div>${legend}
     <button id="sv" ${closed ? 'disabled' : ''}>${closed ? '마감됐어요' : '제출하기'}</button></div>
     <button class="g" id="rv">결과 보기 (${rs.length}명 응답)</button>`;
-  const draw = () => { $('#cal').innerHTML = calHtml(g.month, d => sel[d] || '') };
+  const draw = () => { $('#cal').innerHTML = calHtml(g.month, d => d < today() ? 'n' : sel[d] || '') };
   draw();
   $('#seg').onclick = e => { const b = e.target.dataset.b; if (!b) return; brush = b; $('#seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.b === b)) };
-  $('#cal').onclick = e => { const d = e.target.dataset.d; if (!d || closed) return; sel[d] === brush ? delete sel[d] : sel[d] = brush; draw() };
+  $('#cal').onclick = e => { const d = e.target.dataset.d; if (!d || closed || d < today()) return; sel[d] === brush ? delete sel[d] : sel[d] = brush; draw() };
   $('#nm').onchange = e => { me = e.target.value.trim(); load(); draw() };
   $('#rv').onclick = () => go('r');
   if (host) $('#cp').onclick = () => copy(link());
   if (host) $('#sh').onclick = () => share(`[${g.name}] ${+g.month.slice(5)}월에 되는 날 체크해줘! (마감 ${fmt(g.deadline)})`, link());
   $('#sv').onclick = () => run(async () => {
+    Object.keys(sel).forEach(d => { if (d < today()) delete sel[d] });
     me = $('#nm').value.trim(); if (!me) return alert('이름을 입력하세요');
     ls.set('me', me);
     await db.saveResponse({ group_id: gid, name: me, available: fromMap(sel) });
@@ -203,19 +231,18 @@ async function check(g) {
 // ── 화면 3: 결과 + 방장 확정 ──
 async function result(g) {
   const rs = await db.responses(gid), n = rs.length, key = ls.get('host', {})[gid], ms = rs.map(r => toMap(r.available));
-  const slot = d => { if (!n) return ''; const am = ms.every(m => m[d] === 'f' || m[d] === 'a'), pm = ms.every(m => m[d] === 'f' || m[d] === 'p'); return am && pm ? 'f' : am ? 'a' : pm ? 'p' : '' };
+  const slot = d => { if (!n || d < today()) return ''; const am = ms.every(m => m[d] === 'f' || m[d] === 'a'), pm = ms.every(m => m[d] === 'f' || m[d] === 'p'); return am && pm ? 'f' : am ? 'a' : pm ? 'p' : '' };
   const good = days(g.month).map(d => ({ d, s: slot(d) })).filter(x => x.s), S = Object.fromEntries(good.map(x => [x.d, x.s]));
-  const who = days(g.month).map(d => ({ d, p: rs.map((r, i) => [r.name, ms[i][d]]).filter(x => x[1]) })).filter(x => x.p.length);
+  const who = d => rs.map((r, i) => [r.name, ms[i][d]]).filter(x => x[1]);
   const opts = good.length
     ? [...good].sort((a, b) => (a.s !== 'f') - (b.s !== 'f') || a.d.localeCompare(b.d)).map(x => [x.d, `${fmt(x.d)} · ${SL[x.s]} 모두 가능`])
-    : days(g.month).map(d => [d, ms.filter(m => m[d]).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([d, c]) => [d, `${fmt(d)} · ${c}/${n}명 가능`]);
-  app.innerHTML = `${head(g)}
+    : days(g.month).filter(d => d >= today()).map(d => [d, ms.filter(m => m[d]).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([d, c]) => [d, `${fmt(d)} · ${c}/${n}명 가능`]);
+  app.innerHTML = `${head(g, 3)}
   <div class="card"><h2>응답 ${n}명</h2>${n ? rs.map(r => `<span class="pill">${esc(r.name)}</span>`).join('') : '<p class="mut">아직 응답이 없어요</p>'}</div>
   ${n ? `<div class="card"><h2>모두 되는 날 ${good.length}일</h2><p class="mut">응답한 ${n}명 모두 가능한 날과 시간대</p>
-    <div class="cal" id="rc">${calHtml(g.month, d => S[d] || 'n')}</div>${legend}
+    <div class="cal" id="rc">${calHtml(g.month, d => S[d] || (d >= today() && who(d).length ? 'h' : 'n'))}</div>${legend}
+    <div class="wd" id="wd"><p class="mut">날짜를 누르면 누가 되는지 보여요 (회색 = 일부만 가능)</p></div>
     ${good.length ? `<div class="chips">${good.map(x => `<span class="${x.s}">${fmt(x.d)} ${SL[x.s]}</span>`).join('')}</div>` : '<p class="mut">모두 되는 날이 없어요</p>'}</div>` : ''}
-  ${who.length ? `<div class="card"><h2>날짜별 가능한 사람</h2><p class="mut">달력에서 날짜를 누르면 여기로 이동해요</p>
-    ${who.map(x => `<div class="wd" id="w${x.d}"><div class="t">${fmt(x.d)}<small>${x.p.length}/${n}명</small></div><div class="chips sm">${x.p.map(([nm, s]) => `<span class="${s}">${esc(nm)} ${SL[s]}</span>`).join('')}</div></div>`).join('')}</div>` : ''}
   ${key && n ? `<div class="card"><h2>방장: 날짜 확정</h2>
     <label>날짜</label><select id="cd">${opts.map(([d, t]) => `<option value="${d}" ${d === g.confirmed_date ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <label>시간·장소 (선택)</label><input id="cn" maxlength="200" value="${esc(g.confirmed_note)}" placeholder="예: 저녁 7시, 강남역">
@@ -231,8 +258,8 @@ async function result(g) {
   if ($('#rc')) $('#rc').onclick = e => {
     const d = e.target.dataset.d; if (!d) return;
     if (S[d] && $('#cd')) $('#cd').value = d;
-    const w = document.getElementById('w' + d); if (!w) return;
-    document.querySelectorAll('.wd.hl').forEach(x => x.classList.remove('hl')); w.classList.add('hl'); w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const p = who(d);
+    $('#wd').innerHTML = `<div class="t">${fmt(d)}<small>${p.length}/${n}명 가능</small></div>` + (p.length ? `<div class="chips sm">${p.map(([nm, s]) => `<span class="${s}">${esc(nm)} ${SL[s]}</span>`).join('')}</div>` : '<p class="mut">되는 사람이 없어요</p>');
   };
   if ($('#cf')) $('#cf').onclick = () => run(async () => { await db.confirm(gid, key, $('#cd').value, $('#cn').value.trim()); go('r') });
 }
