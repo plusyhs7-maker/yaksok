@@ -50,6 +50,9 @@ button:disabled{background:#d1d6db;transform:none}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-top:10px}
 .lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--pri)}
 .lg .a::before{background:#f08c00}.lg .p::before{background:#7c4dff}
+.wd{padding:12px 0;border-bottom:1px solid var(--line);scroll-margin-top:16px}.wd:last-child{border:0}.wd.hl{background:var(--pri-soft);margin:0 -20px;padding:12px 20px}
+.wd .t{display:flex;justify-content:space-between;font-weight:700}.wd .t small{color:var(--mut);font-weight:500;font-size:14px}
+.chips.sm{margin-top:6px}.chips.sm span{font-size:13px;font-weight:600;padding:5px 9px;border-radius:10px}
 .chips span.a{background:#fff3e0;color:#c26a00}.chips span.p{background:#f1ebff;color:#5b34d6}
 .d.n{color:#c9ced4;cursor:default}
 .d.n:active{transform:none}
@@ -202,6 +205,7 @@ async function result(g) {
   const rs = await db.responses(gid), n = rs.length, key = ls.get('host', {})[gid], ms = rs.map(r => toMap(r.available));
   const slot = d => { if (!n) return ''; const am = ms.every(m => m[d] === 'f' || m[d] === 'a'), pm = ms.every(m => m[d] === 'f' || m[d] === 'p'); return am && pm ? 'f' : am ? 'a' : pm ? 'p' : '' };
   const good = days(g.month).map(d => ({ d, s: slot(d) })).filter(x => x.s), S = Object.fromEntries(good.map(x => [x.d, x.s]));
+  const who = days(g.month).map(d => ({ d, p: rs.map((r, i) => [r.name, ms[i][d]]).filter(x => x[1]) })).filter(x => x.p.length);
   const opts = good.length
     ? [...good].sort((a, b) => (a.s !== 'f') - (b.s !== 'f') || a.d.localeCompare(b.d)).map(x => [x.d, `${fmt(x.d)} · ${SL[x.s]} 모두 가능`])
     : days(g.month).map(d => [d, ms.filter(m => m[d]).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([d, c]) => [d, `${fmt(d)} · ${c}/${n}명 가능`]);
@@ -210,6 +214,8 @@ async function result(g) {
   ${n ? `<div class="card"><h2>모두 되는 날 ${good.length}일</h2><p class="mut">응답한 ${n}명 모두 가능한 날과 시간대</p>
     <div class="cal" id="rc">${calHtml(g.month, d => S[d] || 'n')}</div>${legend}
     ${good.length ? `<div class="chips">${good.map(x => `<span class="${x.s}">${fmt(x.d)} ${SL[x.s]}</span>`).join('')}</div>` : '<p class="mut">모두 되는 날이 없어요</p>'}</div>` : ''}
+  ${who.length ? `<div class="card"><h2>날짜별 가능한 사람</h2><p class="mut">달력에서 날짜를 누르면 여기로 이동해요</p>
+    ${who.map(x => `<div class="wd" id="w${x.d}"><div class="t">${fmt(x.d)}<small>${x.p.length}/${n}명</small></div><div class="chips sm">${x.p.map(([nm, s]) => `<span class="${s}">${esc(nm)} ${SL[s]}</span>`).join('')}</div></div>`).join('')}</div>` : ''}
   ${key && n ? `<div class="card"><h2>방장: 날짜 확정</h2>
     <label>날짜</label><select id="cd">${opts.map(([d, t]) => `<option value="${d}" ${d === g.confirmed_date ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <label>시간·장소 (선택)</label><input id="cn" maxlength="200" value="${esc(g.confirmed_note)}" placeholder="예: 저녁 7시, 강남역">
@@ -222,7 +228,12 @@ async function result(g) {
   $('#sh').onclick = () => g.confirmed_date
     ? share(`[${g.name}] 약속 확정! ${fmt(g.confirmed_date)}${g.confirmed_note ? ' · ' + g.confirmed_note : ''}`, link('r'))
     : share(`[${g.name}] 지금까지 ${n}명 응답, 모두 되는 날 ${good.length}일`, link('r'));
-  if ($('#rc') && $('#cd')) $('#rc').onclick = e => { const d = e.target.dataset.d; if (S[d]) $('#cd').value = d };
+  if ($('#rc')) $('#rc').onclick = e => {
+    const d = e.target.dataset.d; if (!d) return;
+    if (S[d] && $('#cd')) $('#cd').value = d;
+    const w = document.getElementById('w' + d); if (!w) return;
+    document.querySelectorAll('.wd.hl').forEach(x => x.classList.remove('hl')); w.classList.add('hl'); w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
   if ($('#cf')) $('#cf').onclick = () => run(async () => { await db.confirm(gid, key, $('#cd').value, $('#cn').value.trim()); go('r') });
 }
 
